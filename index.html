@@ -100,6 +100,16 @@ tbody td{padding:16px 18px;vertical-align:middle}
 footer{text-align:center;padding:24px;font-size:12px;color:var(--gray);border-top:1px solid var(--gray-light);margin-top:32px;font-weight:500}
 @media(max-width:1200px){.kpi-grid{grid-template-columns:repeat(2,1fr)}.gauges-row{grid-template-columns:repeat(2,1fr)}.stats-grid{grid-template-columns:repeat(3,1fr)}.rop-grid{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:768px){header{padding:0 20px;height:70px}.logo-area img{height:40px}.logo-area .page-title{font-size:14px}main{padding:20px}.kpi-grid{grid-template-columns:1fr 1fr}.gauges-row{grid-template-columns:1fr}.stats-grid{grid-template-columns:1fr 1fr}.rop-grid{grid-template-columns:1fr}.charts-grid{grid-template-columns:1fr}.table-wrap{overflow-x:auto}table{min-width:1000px}.month-bar{padding:0 20px}}
+.pace{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;font-size:12px;color:#555;font-variant-numeric:tabular-nums}
+.pace>*{white-space:nowrap}
+.pace b{color:var(--text)}
+.pace strong{padding:3px 8px;border-radius:6px;background:#eef1f4}
+.pace .behind{background:#ffeded;color:#ac2929}
+.pace .ahead{background:#e4f7ed;color:#087343}
+td .pace{margin-top:6px;flex-direction:column;align-items:flex-start}
+#dept-pace{display:flex;align-items:center;flex-wrap:wrap;gap:8px 24px;padding:15px 18px;background:white;border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:12px;font-size:14px}
+#dept-pace .pace{font-size:14px;gap:8px 20px}
+.table-wrap{overflow-x:auto}
 </style>
 </head>
 <body>
@@ -120,6 +130,7 @@ footer{text-align:center;padding:24px;font-size:12px;color:var(--gray);border-to
 
 <!-- 1. РЕЙТИНГ МЕНЕДЖЕРОВ -->
 <div class="section-title">Рейтинг менеджеров</div>
+<div id="dept-pace"></div>
 <div class="table-wrap">
 <table>
 <thead><tr><th>#</th><th>Менеджер</th><th>План</th><th>Факт (маржа)</th><th>Выполнение плана</th><th>Скорость</th><th>Заявки</th><th>₽/Заявка</th><th>Конверсия</th><th>Прогноз ЗП</th></tr></thead>
@@ -196,6 +207,19 @@ managers.sort((a,b)=>b.fact-a.fact);
 return{managers,totalRow}}
 function renderTabs(months){const bar=document.getElementById('month-bar');bar.innerHTML='';months.forEach(m=>{const tab=document.createElement('div');tab.className='month-tab'+(m===currentMonth?' active':'');tab.textContent=m.trim();tab.onclick=()=>{currentMonth=m;renderMonth();renderTabs(months)};bar.appendChild(tab)});const activeTab=bar.querySelector('.active');if(activeTab)activeTab.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'})}
 
+function paceMarkup(plan, fact, days, passed) {
+  if (!(plan > 0 && days > 0 && passed >= 0 && passed <= days)) {
+    return '<span class="pace">План на дату —</span>';
+  }
+  const target = Math.round(plan * passed / days);
+  const delta = Math.round(fact) - target;
+  const state = delta < 0 ? 'behind' : delta > 0 ? 'ahead' : 'even';
+  const label = delta < 0 ? 'Отставание' : delta > 0 ? 'Опережение' : 'По плану';
+  const amount = delta ? ' ' + fmt(Math.abs(delta)) + ' ₽' : '';
+  return `<span class="pace"><span>План на дату <b>${fmt(target)} ₽</b></span>
+    <strong class="${state}">${label}${amount}</strong></span>`;
+}
+
 function renderMonth(){
 if(!allData||!currentMonth)return;
 const rows=allData[currentMonth];
@@ -218,6 +242,14 @@ const totalSales=totalRow?parseNum(totalRow[5]):0;
 const totalDays=totalRow?parseNum(totalRow[6]):0;
 const totalDaysPassed=totalRow?parseNum(totalRow[7]):0;
 const totalConv=totalRow?parseNum(totalRow[8]):0;
+
+// Период берём из того же листа, что и показатель «Рабочих дней».
+const passed = totalRow && /^\d+$/.test(String(totalRow[7]).trim()) ? totalDaysPassed : NaN;
+const period = passed >= 0 && passed <= totalDays && totalDays > 0
+  ? ` · ${passed} из ${totalDays} раб. дн.` : '';
+document.getElementById('dept-pace').innerHTML =
+  `<b>Отдел${period}</b><span>Факт <b>${fmt(totalFact)} ₽</b></span>` +
+  paceMarkup(totalPlan, totalFact, totalDays, passed);
 
 // KPI карточки со светофором
 document.getElementById('k-plan').textContent=fmt(totalPlan);
@@ -334,7 +366,8 @@ managers.forEach((m,idx)=>{
     <td class="cell-name">${star}${m.name}${medal}</td>
     <td class="cell-money">${fmt(m.plan)}</td>
     <td class="cell-money ${getColorClass(p)}" style="font-weight:700">${fmt(m.fact)}</td>
-    <td><div class="progress-wrap"><div class="progress-track"><div class="progress-fill ${cls}" style="width:${pCapped}%"></div></div><span class="progress-pct ${getColorClass(p)}">${p}%</span></div></td>
+    <td><div class="progress-wrap"><div class="progress-track"><div class="progress-fill ${cls}" style="width:${pCapped}%"></div></div><span class="progress-pct ${getColorClass(p)}">${p}%</span></div>
+      ${paceMarkup(m.plan, m.fact, totalDays, passed)}</td>
     <td><span style="color:${runColor};font-weight:700">${Math.round(m.runRate*100)}%</span></td>
     <td>${Math.round(m.zayvok)}</td>
     <td class="cell-money">${perStr}</td>
