@@ -106,7 +106,6 @@ footer{text-align:center;padding:24px;font-size:12px;color:var(--gray);border-to
 .pace strong{padding:3px 8px;border-radius:6px;background:#eef1f4}
 .pace .behind{background:#ffeded;color:#ac2929}
 .pace .ahead{background:#e4f7ed;color:#087343}
-td .pace{margin-top:6px;flex-direction:column;align-items:flex-start}
 #dept-pace{display:flex;align-items:center;flex-wrap:wrap;gap:8px 24px;padding:15px 18px;background:white;border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:12px;font-size:14px}
 #dept-pace .pace{font-size:14px;gap:8px 20px}
 .table-wrap{overflow-x:auto}
@@ -366,8 +365,7 @@ managers.forEach((m,idx)=>{
     <td class="cell-name">${star}${m.name}${medal}</td>
     <td class="cell-money">${fmt(m.plan)}</td>
     <td class="cell-money ${getColorClass(p)}" style="font-weight:700">${fmt(m.fact)}</td>
-    <td><div class="progress-wrap"><div class="progress-track"><div class="progress-fill ${cls}" style="width:${pCapped}%"></div></div><span class="progress-pct ${getColorClass(p)}">${p}%</span></div>
-      ${paceMarkup(m.plan, m.fact, totalDays, passed)}</td>
+    <td><div class="progress-wrap"><div class="progress-track"><div class="progress-fill ${cls}" style="width:${pCapped}%"></div></div><span class="progress-pct ${getColorClass(p)}">${p}%</span></div></td>
     <td><span style="color:${runColor};font-weight:700">${Math.round(m.runRate*100)}%</span></td>
     <td>${Math.round(m.zayvok)}</td>
     <td class="cell-money">${perStr}</td>
