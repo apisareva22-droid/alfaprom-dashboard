@@ -3,12 +3,12 @@
 <head>
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>АЛЬФАПРОМ — Рейтинг менеджеров</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
 <style>
 :root{--primary:#f0871b;--primary-bright:#ff8100;--gray:#acacac;--gray-light:#e8e8e8;--bg:#fafafa;--white:#fff;--text:#2d2d2d;--success:#00a651;--warning:#f0871b;--danger:#e53935;--radius:16px;--radius-sm:8px;--shadow:0 4px 24px rgba(0,0,0,0.06)}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -29,7 +29,7 @@ header{background:var(--white);padding:0 2.5rem;display:flex;align-items:center;
 @keyframes spin{to{transform:rotate(360deg)}}
 .month-bar{background:var(--white);padding:0 2.5rem;display:flex;align-items:center;gap:0.5rem;overflow-x:auto;border-bottom:1px solid var(--gray-light)}
 .month-bar::-webkit-scrollbar{height:0}
-.month-tab{padding:1rem 1.25rem;font-size:0.8125rem;font-weight:600;white-space:nowrap;cursor:pointer;border-bottom:3px solid transparent;color:var(--gray);transition:all .2s;flex-shrink:0}
+.month-tab{padding:1rem 1.25rem;background:none;border:0;border-bottom:3px solid transparent;font-family:inherit;font-size:0.8125rem;font-weight:600;white-space:nowrap;cursor:pointer;color:var(--gray);transition:all .2s;flex-shrink:0}
 .month-tab:hover{color:var(--primary)}
 .month-tab.active{color:var(--primary);border-bottom-color:var(--primary)}
 main{padding:2rem 2.5rem 3rem;width:100%;margin:0 auto}
@@ -87,6 +87,7 @@ tbody td{padding:1rem 1.125rem;vertical-align:middle}
 .clr-orange{color:#f0871b!important}
 
 .charts-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
+.charts-grid[hidden]{display:none}
 .chart-card{background:var(--white);border-radius:var(--radius);padding:1.5rem;box-shadow:var(--shadow)}
 .chart-card .chart-title{font-size:0.6875rem;text-transform:uppercase;letter-spacing:2px;color:var(--gray);font-weight:700;margin-bottom:1rem}
 .chart-legend{display:flex;gap:1.25rem;margin-bottom:1rem;font-size:0.75rem;color:var(--gray);font-weight:500}
@@ -99,7 +100,10 @@ tbody td{padding:1rem 1.125rem;vertical-align:middle}
 .loading-text{font-size:0.875rem;color:var(--gray);font-weight:500}
 footer{text-align:center;padding:1.5rem;font-size:0.75rem;color:var(--gray);border-top:1px solid var(--gray-light);margin-top:2rem;font-weight:500}
 @media(max-width:1200px){.kpi-grid{grid-template-columns:repeat(2,1fr)}.gauges-row{grid-template-columns:repeat(2,1fr)}.stats-grid{grid-template-columns:repeat(3,1fr)}.rop-grid{grid-template-columns:repeat(3,1fr)}}
-@media(max-width:768px){header{padding:0 1.25rem;height:4.375rem}.logo-area img{height:2.5rem}.logo-area .page-title{font-size:0.875rem}main{padding:1.25rem}.kpi-grid{grid-template-columns:1fr 1fr}.gauges-row{grid-template-columns:1fr}.stats-grid{grid-template-columns:1fr 1fr}.rop-grid{grid-template-columns:1fr}.charts-grid{grid-template-columns:1fr}.table-wrap{overflow-x:auto}table{min-width:62.5rem}.month-bar{padding:0 1.25rem}}
+.mobile-month,.mobile-nav,.manager-cards{display:none}
+:focus-visible{outline:2px solid #a34a00;outline-offset:3px}
+.month-tab:focus-visible{outline-offset:-3px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .pace{display:flex;flex-wrap:wrap;align-items:center;gap:0.25rem 0.875rem;font-size:0.75rem;color:#555;font-variant-numeric:tabular-nums}
 .pace>*{white-space:nowrap}
 .pace b{color:var(--text)}
@@ -132,6 +136,177 @@ html{font-size:clamp(100%,1.25vw,300%)}
 }
 .gauge-card canvas{width:12.5rem;max-width:100%;height:auto}
 .chart-card{min-width:0}
+.chart-plot{position:relative;height:17.5rem}
+.empty-rating{padding:1rem;margin-bottom:1.25rem;background:var(--white);border-radius:var(--radius);color:#545454}
+
+@media(max-width:899px){
+  :root{
+    --mobile-muted:#59534e;
+    --mobile-accent:#a34800;
+    --left-gutter:max(.75rem,env(safe-area-inset-left));
+    --right-gutter:max(.75rem,env(safe-area-inset-right));
+  }
+  body{background:#f8f6f3}
+  header{
+    height:auto;
+    min-height:calc(3.75rem + env(safe-area-inset-top));
+    padding:calc(.375rem + env(safe-area-inset-top)) var(--right-gutter) .375rem var(--left-gutter);
+    gap:.625rem;
+  }
+  .logo-area{min-width:0;flex:0 1 9rem}
+  .logo-area img{display:block;width:100%;max-height:2.5rem;object-fit:contain;object-position:left center}
+  .logo-area .page-title,.month-bar,.table-wrap{display:none}
+  .header-right{gap:.625rem;flex-shrink:0}
+  .update-info .time{font-size:.875rem;line-height:1.2;font-variant-numeric:tabular-nums}
+  .update-info .label{font-size:.6875rem;color:var(--mobile-muted);text-transform:none;letter-spacing:0}
+  .btn-refresh{
+    justify-content:center;
+    width:2.75rem;
+    height:2.75rem;
+    padding:0;
+    color:#4d2300;
+    background:#ffeddc;
+    box-shadow:none;
+  }
+  .btn-refresh:hover{transform:none;box-shadow:none;background:#ffe1c1}
+  .btn-refresh svg{width:1.125rem;height:1.125rem}
+  .btn-refresh span{display:none}
+  .btn-refresh[aria-disabled=true]{opacity:.7;cursor:progress}
+  main{max-width:46rem;padding:.875rem var(--right-gutter) 1.5rem var(--left-gutter)}
+  .mobile-month{display:flex;align-items:center;gap:.625rem;margin-bottom:.5rem}
+  .mobile-month label{font-size:.875rem;font-weight:700;color:var(--mobile-muted)}
+  .mobile-month select{
+    flex:1;
+    min-width:0;
+    min-height:2.75rem;
+    padding:.5rem .75rem;
+    border:1px solid #dcd5cd;
+    border-radius:.625rem;
+    background:var(--white);
+    color:var(--text);
+    font:600 1rem/1.35 'Montserrat',sans-serif;
+  }
+  .mobile-nav{display:flex;flex-wrap:wrap;gap:0 .375rem;margin:0 0 .75rem}
+  .mobile-nav a{
+    display:flex;
+    align-items:center;
+    min-height:2.75rem;
+    padding:0 .375rem;
+    color:var(--mobile-accent);
+    font-size:.75rem;
+    font-weight:700;
+    text-underline-offset:.2em;
+  }
+  .section-title{
+    margin-bottom:.625rem;
+    color:var(--text);
+    font-size:1.0625rem;
+    line-height:1.3;
+    letter-spacing:0;
+    text-transform:none;
+    scroll-margin-top:calc(4.5rem + env(safe-area-inset-top));
+  }
+  h1.section-title{font-size:1.375rem}
+  .section-title::after{display:none}
+  #dept-pace{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:.5rem .75rem;
+    padding:.75rem;
+    margin-bottom:.75rem;
+    border:1px solid #eaded2;
+    box-shadow:none;
+  }
+  #dept-pace:empty{display:none}
+  #dept-pace .dept-caption{grid-column:1/-1;color:var(--text)}
+  #dept-pace .pace{display:contents}
+  #dept-pace .dept-fact,#dept-pace .pace-target,.manager-label,.manager-details dt{
+    color:var(--mobile-muted);
+    font-size:.75rem;
+    font-weight:600;
+    white-space:normal;
+  }
+  #dept-pace .dept-fact b,#dept-pace .pace-target b{display:block;font-size:.9375rem;overflow-wrap:anywhere}
+  #dept-pace .pace strong{grid-column:1/-1;justify-self:start;white-space:normal;font-size:.75rem}
+  .manager-cards{display:grid;gap:.625rem;list-style:none;margin:0 0 1.5rem}
+  .manager-cards:empty{display:none}
+  .manager-card{background:var(--white);border:1px solid #e8dfd6;border-radius:.875rem}
+  .manager-card summary{
+    display:grid;
+    gap:.625rem;
+    padding:.75rem;
+    cursor:pointer;
+    list-style:none;
+    border-radius:.875rem;
+    -webkit-tap-highlight-color:rgba(163,72,0,.12);
+  }
+  .manager-card summary::-webkit-details-marker{display:none}
+  .manager-heading{display:flex;align-items:center;gap:.5rem}
+  .manager-position{
+    display:grid;
+    place-items:center;
+    flex:0 0 1.75rem;
+    height:1.75rem;
+    border-radius:.5rem;
+    background:#ffeddc;
+    color:var(--mobile-accent);
+    font-size:.875rem;
+    font-weight:800;
+  }
+  .manager-name{flex:1;min-width:0;font-size:.9375rem;font-weight:800;overflow-wrap:anywhere}
+  .manager-name .medal{margin-left:.25rem;font-size:1rem}
+  .manager-chevron{
+    width:.5rem;
+    height:.5rem;
+    margin:0 .25rem .25rem;
+    border-right:2px solid var(--mobile-accent);
+    border-bottom:2px solid var(--mobile-accent);
+    transform:rotate(45deg);
+  }
+  .manager-card[open] .manager-chevron{transform:rotate(225deg);margin-bottom:-.25rem}
+  .manager-metrics,.manager-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.625rem .75rem}
+  .manager-label{display:block;margin-bottom:.125rem}
+  .manager-fact{display:block;font-size:clamp(.9375rem,4vw,1.1875rem);line-height:1.3;overflow-wrap:anywhere}
+  .manager-card .progress-wrap{min-width:0;gap:.375rem}
+  .manager-card .progress-track{height:.375rem;min-width:.75rem}
+  .manager-card .progress-pct{min-width:0;font-size:.875rem}
+  .manager-details{margin:0 .75rem;padding:.75rem 0;border-top:1px solid #e8dfd6}
+  .manager-details dd{margin-top:.125rem;font-size:.875rem;font-weight:700;overflow-wrap:anywhere}
+  .kpi-grid,.gauges-row,.stats-grid,.rop-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:.625rem;
+    margin-bottom:1.25rem;
+  }
+  .kpi-card,.gauge-card,.stat-card,.rop-card,.chart-card{padding:.75rem}
+  .kpi-card .kpi-value,.stat-card .stat-value,.rop-card .rop-value{
+    font-size:clamp(1.05rem,4.2vw,1.5rem);
+    font-variant-numeric:tabular-nums;
+    line-height:1.25;
+    overflow-wrap:anywhere;
+  }
+  .gauge-card .gauge-value{font-size:1.375rem;margin-top:0}
+  .gauge-card .gauge-title{margin-bottom:.25rem}
+  .kpi-card .kpi-label,.gauge-card .gauge-title,.stat-card .stat-label,
+  .rop-card .rop-label,.chart-card .chart-title{
+    color:var(--mobile-muted);
+    font-size:.75rem;
+    letter-spacing:0;
+    text-transform:none;
+  }
+  .kpi-card .kpi-unit,.stat-card .stat-sub,.rop-card .rop-plan,.chart-legend,footer{color:var(--mobile-muted)}
+  .clr-green{color:#087343!important}
+  .clr-yellow{color:#805600!important}
+  .clr-red{color:#ac2929!important}
+  .clr-orange{color:var(--mobile-accent)!important}
+  .charts-grid{grid-template-columns:minmax(0,1fr);gap:.625rem;margin-bottom:1.25rem}
+  .chart-card .chart-title,.chart-legend{margin-bottom:.5rem}
+  footer{margin-top:0;padding:1rem var(--right-gutter) calc(1rem + env(safe-area-inset-bottom)) var(--left-gutter)}
+}
+
+@media(prefers-reduced-motion:reduce){
+  .btn-refresh,.progress-fill{transition:none}
+  .spinner,.btn-refresh.loading svg{animation:none}
+}
 </style>
 </head>
 <body>
@@ -143,16 +318,28 @@ html{font-size:clamp(100%,1.25vw,300%)}
 </div>
 <div class="header-right">
 <div class="update-info"><div class="time" id="update-time">—:—</div><div class="label">Обновлено</div></div>
-<button class="btn-refresh" id="refreshBtn" onclick="loadData()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>Обновить</button>
+<button type="button" class="btn-refresh" id="refreshBtn" onclick="loadData()" aria-label="Обновить данные"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg><span>Обновить</span></button>
 </div>
 </header>
-<div class="month-bar" id="month-bar"></div>
+<div class="month-bar" id="month-bar" role="group" aria-label="Месяц отчёта"></div>
 <main>
-<div class="error-bar" id="error-bar"></div>
+<div class="error-bar" id="error-bar" role="alert"></div>
+<div class="mobile-month">
+  <label for="month-select">Месяц</label>
+  <select id="month-select" disabled></select>
+</div>
+<nav class="mobile-nav" aria-label="Разделы отчёта">
+  <a href="#department">Отдел</a>
+  <a href="#activity">Активность</a>
+  <a href="#analytics">Аналитика</a>
+  <a href="#rop">KPI РОПа</a>
+</nav>
 
 <!-- 1. РЕЙТИНГ МЕНЕДЖЕРОВ -->
-<div class="section-title">Рейтинг менеджеров</div>
+<h1 class="section-title">Рейтинг менеджеров</h1>
 <div id="dept-pace"></div>
+<p class="empty-rating" id="empty-rating" hidden>За этот месяц в рейтинге пока нет менеджеров.</p>
+<ul class="manager-cards" id="manager-cards" role="list"></ul>
 <div class="table-wrap">
 <table>
 <thead><tr><th>#</th><th>Менеджер</th><th>План</th><th>Факт (маржа)</th><th>Выполнение плана</th><th>Скорость</th><th>Заявки</th><th>₽/Заявка</th><th>Конверсия</th><th>Прогноз ЗП</th></tr></thead>
@@ -161,7 +348,7 @@ html{font-size:clamp(100%,1.25vw,300%)}
 </div>
 
 <!-- 2. ПОКАЗАТЕЛИ ОТДЕЛА -->
-<div class="section-title">Показатели отдела</div>
+<h2 class="section-title" id="department">Показатели отдела</h2>
 <div class="kpi-grid">
 <div class="kpi-card"><div class="kpi-label">План отдела</div><div class="kpi-value clr-orange" id="k-plan">—</div><div class="kpi-unit">рублей</div></div>
 <div class="kpi-card"><div class="kpi-label">Факт отдела</div><div class="kpi-value" id="k-fact">—</div><div class="kpi-unit">рублей</div></div>
@@ -175,7 +362,7 @@ html{font-size:clamp(100%,1.25vw,300%)}
 
 
 <!-- 4. АКТИВНОСТЬ -->
-<div class="section-title">Активность</div>
+<h2 class="section-title" id="activity">Активность</h2>
 <div class="stats-grid">
 <div class="stat-card"><div class="stat-label">Заявки</div><div class="stat-value" id="s-zayvki-f">—</div><div class="stat-sub">из <span id="s-zayvki-p">—</span></div></div>
 <div class="stat-card"><div class="stat-label">Звонки</div><div class="stat-value" id="s-zvonki-f">—</div><div class="stat-sub">из <span id="s-zvonki-p">—</span></div></div>
@@ -186,14 +373,15 @@ html{font-size:clamp(100%,1.25vw,300%)}
 </div>
 
 <!-- 5. АНАЛИТИКА -->
-<div class="section-title">Аналитика</div>
-<div class="charts-grid">
-<div class="chart-card"><div class="chart-title">Факт vs План</div><div class="chart-legend"><span><i style="background:var(--gray-light)"></i>План</span><span><i style="background:var(--primary)"></i>Факт</span></div><div style="position:relative;height:17.5rem"><canvas id="barChart"></canvas></div></div>
-<div class="chart-card"><div class="chart-title">Процент выполнения</div><div style="position:relative;height:17.5rem"><canvas id="hbarChart"></canvas></div></div>
+<h2 class="section-title" id="analytics">Аналитика</h2>
+<p class="empty-rating" id="chart-unavailable" hidden>Графики временно недоступны.</p>
+<div class="charts-grid" id="charts-grid">
+<div class="chart-card"><div class="chart-title">Факт vs План</div><div class="chart-legend"><span><i style="background:var(--gray-light)"></i>План</span><span><i style="background:var(--primary)"></i>Факт</span></div><div class="chart-plot"><canvas id="barChart" role="img" aria-label="План и факт по менеджерам"></canvas></div></div>
+<div class="chart-card"><div class="chart-title">Процент выполнения</div><div class="chart-plot"><canvas id="hbarChart" role="img" aria-label="Выполнение плана по менеджерам"></canvas></div></div>
 </div>
 
   <!-- 3. KPI РОПа -->
-<div class="section-title">KPI РОПа</div>
+<h2 class="section-title" id="rop">KPI РОПа</h2>
 <div class="rop-grid">
 <div class="rop-card"><div class="rop-label">Кол-во продаж</div><div class="rop-value" id="rop-sales">—</div><div class="rop-plan">план: <span id="rop-sales-plan">—</span></div></div>
 <div class="rop-card"><div class="rop-label">Средняя маржинальность</div><div class="rop-value" id="rop-margin">—</div><div class="rop-plan">план: <span id="rop-margin-plan">—</span></div></div>
@@ -205,8 +393,12 @@ html{font-size:clamp(100%,1.25vw,300%)}
 <script>
 const API_URL="https://script.google.com/macros/s/AKfycbzMxb5eE598Oxtk4IUr0jMt7cFfG5uL1UQuu076BuglFtNQp5X8Mi5-Wd8ldYFqyu3vxQ/exec";
 
-  let allData=null,currentMonth=null,chartBar=null,chartHbar=null;
+let allData=null,currentMonth=null,chartBar=null,chartHbar=null;
 const COLORS={primary:'#f0871b',primaryBright:'#ff8100',gray:'#acacac',grayLight:'#e8e8e8',success:'#00a651',warning:'#f9a825',danger:'#e53935'};
+const mobileLayout=matchMedia('(max-width:899px)');
+const reducedMotion=matchMedia('(prefers-reduced-motion:reduce)');
+const monthPicker=document.getElementById('month-select');
+const monthBar=document.getElementById('month-bar');
 
 function parseNum(v){if(v===null||v===undefined||v===''||typeof v==='object')return 0;const s=String(v).replace(/\s/g,'').replace(',','.');if(s.startsWith('#')||s==='NaN'||s==='nan')return 0;const n=parseFloat(s);return isNaN(n)?0:n}
 function fmt(n){return Math.round(parseNum(n)).toLocaleString('ru-RU')}
@@ -227,33 +419,67 @@ const name=cleanName(r[0]);
 // Сортировка по ФАКТУ (марже), не по проценту!
 managers.sort((a,b)=>b.fact-a.fact);
 return{managers,totalRow}}
-function renderTabs(months){const bar=document.getElementById('month-bar');bar.innerHTML='';months.forEach(m=>{const tab=document.createElement('div');tab.className='month-tab'+(m===currentMonth?' active':'');tab.textContent=m.trim();tab.onclick=()=>{currentMonth=m;renderMonth();renderTabs(months)};bar.appendChild(tab)});const activeTab=bar.querySelector('.active');if(activeTab)activeTab.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'})}
+function selectMonth(month){
+  if(month===currentMonth)return;
+  currentMonth=month;
+  syncMonthControls();
+  renderMonth();
+}
+
+function syncMonthControls(){
+  monthPicker.value=currentMonth??'';
+  for(const tab of monthBar.children){
+    const active=tab.value===currentMonth;
+    tab.classList.toggle('active',active);
+    tab.setAttribute('aria-pressed',String(active));
+  }
+  const activeTab=monthBar.querySelector('.active');
+  if(activeTab&&monthBar.clientWidth){
+    const tabBounds=activeTab.getBoundingClientRect();
+    const barBounds=monthBar.getBoundingClientRect();
+    if(tabBounds.left<barBounds.left||tabBounds.right>barBounds.right){
+      monthBar.scrollLeft+=(tabBounds.left+tabBounds.right-barBounds.left-barBounds.right)/2;
+    }
+  }
+}
+
+function renderMonths(months){
+  if(months.length!==monthPicker.options.length||months.some((month,index)=>month!==monthPicker.options[index].value)){
+    monthPicker.replaceChildren();
+    monthBar.replaceChildren();
+    for(const month of months){
+      const label=month.trim();
+      monthPicker.add(new Option(label,month));
+      const tab=document.createElement('button');
+      tab.type='button';
+      tab.className='month-tab';
+      tab.value=month;
+      tab.textContent=label;
+      tab.addEventListener('click',()=>selectMonth(month));
+      monthBar.append(tab);
+    }
+  }
+  monthPicker.disabled=!months.length;
+  syncMonthControls();
+}
+monthPicker.addEventListener('change',()=>selectMonth(monthPicker.value));
 
 function paceMarkup(plan, fact, days, passed) {
   if (!(plan > 0 && days > 0 && passed >= 0 && passed <= days)) {
-    return '<span class="pace">План на дату —</span>';
+    return '<span class="pace"><span class="pace-target">План на дату <b>—</b></span></span>';
   }
   const target = Math.round(plan * passed / days);
   const delta = Math.round(fact) - target;
   const state = delta < 0 ? 'behind' : delta > 0 ? 'ahead' : 'even';
   const label = delta < 0 ? 'Отставание' : delta > 0 ? 'Опережение' : 'По плану';
   const amount = delta ? ' ' + fmt(Math.abs(delta)) + ' ₽' : '';
-  return `<span class="pace"><span>План на дату <b>${fmt(target)} ₽</b></span>
+  return `<span class="pace"><span class="pace-target">План на дату <b>${fmt(target)} ₽</b></span>
     <strong class="${state}">${label}${amount}</strong></span>`;
 }
 
-const chartFontSize = px => () => px * parseFloat(getComputedStyle(document.documentElement).fontSize) / 16;
 function renderMonth(){
 if(!allData||!currentMonth)return;
 const rows=allData[currentMonth];
-  console.log('Строка 15 (продажи):', rows[14]);
-console.log('Строка 16 (чек):', rows[15]);
-console.log('Строка 17 (маржа):', rows[16]);
-  console.log('Row15:', JSON.stringify(allData[currentMonth][14]));
-console.log('Row16:', JSON.stringify(allData[currentMonth][15]));
-console.log('Row17:', JSON.stringify(allData[currentMonth][16]));
-
-
 if(!rows)return;
 const{managers,totalRow}=parseMonthData(rows);
 
@@ -271,7 +497,7 @@ const passed = totalRow && /^\d+$/.test(String(totalRow[7]).trim()) ? totalDaysP
 const period = passed >= 0 && passed <= totalDays && totalDays > 0
   ? ` · ${passed} из ${totalDays} раб. дн.` : '';
 document.getElementById('dept-pace').innerHTML =
-  `<b>Отдел${period}</b><span>Факт <b>${fmt(totalFact)} ₽</b></span>` +
+  `<b class="dept-caption">Отдел${period}</b><span class="dept-fact">Факт <b>${fmt(totalFact)} ₽</b></span>` +
   paceMarkup(totalPlan, totalFact, totalDays, passed);
 
 // KPI карточки со светофором
@@ -304,8 +530,8 @@ runValEl.className='gauge-value '+getColorClass(runPct);
 // KPI РОПа — чистое чтение значений из таблицы, без вычислений
 
 // 1. Кол-во продаж: строка 14, план в столбце N (13), факт в столбце O (14)
-const ropSalesPlan = parseNum(rows[14][13]);
-const ropSalesFact = parseNum(rows[14][14]);
+const ropSalesPlan = parseNum(rows[14]?.[13]);
+const ropSalesFact = parseNum(rows[14]?.[14]);
 
 const ropSalesEl = document.getElementById('rop-sales');
 ropSalesEl.textContent = ropSalesFact;
@@ -314,8 +540,8 @@ ropSalesEl.classList.add(ropSalesFact >= ropSalesPlan ? 'clr-green' : 'clr-red')
 document.getElementById('rop-sales-plan').textContent = ropSalesPlan;
 
 // 2. Средняя чистая (чек): строка 15, план в N (13), факт в O (14)
-const ropCheckPlan = parseNum(rows[15][13]);
-const ropCheckFact = parseNum(rows[15][14]);
+const ropCheckPlan = parseNum(rows[15]?.[13]);
+const ropCheckFact = parseNum(rows[15]?.[14]);
 
 const ropCheckEl = document.getElementById('rop-check');
 ropCheckEl.textContent = fmtShort(ropCheckFact);
@@ -324,8 +550,8 @@ ropCheckEl.classList.add(ropCheckFact >= ropCheckPlan ? 'clr-green' : 'clr-red')
 document.getElementById('rop-check-plan').textContent = fmtShort(ropCheckPlan);
 
 // 3. Средняя маржинальность: строка 16, план в N (13), факт в O (14)
-const ropMarginPlan = parseNum(rows[16][13]);
-const ropMarginFact = parseNum(rows[16][14]);
+const ropMarginPlan = parseNum(rows[16]?.[13]);
+const ropMarginFact = parseNum(rows[16]?.[14]);
 
 const ropMarginEl = document.getElementById('rop-margin');
 ropMarginEl.textContent = Math.round(ropMarginFact * 100) + '%';
@@ -336,86 +562,245 @@ document.getElementById('rop-margin-plan').textContent = Math.round(ropMarginPla
 
 
 // Активность
-if(rows.length>21){
-  const zayvkiF=rows[18]?parseNum(rows[19][5]):0;
-  const zayvkiP=rows[18]?parseNum(rows[19][1]):0;
-  document.getElementById('s-zayvki-f').textContent=fmt(zayvkiF);
-  document.getElementById('s-zayvki-f').className='stat-value '+getColorClass(zayvkiP>0?zayvkiF/zayvkiP*100:0);
-  document.getElementById('s-zayvki-p').textContent=fmt(zayvkiP);
-  
-  const zvonkiF=rows[19]?parseNum(rows[20][5]):0;
-  const zvonkiP=rows[19]?parseNum(rows[20][1]):0;
-  document.getElementById('s-zvonki-f').textContent=fmt(zvonkiF);
-  document.getElementById('s-zvonki-f').className='stat-value '+getColorClass(zvonkiP>0?zvonkiF/zvonkiP*100:0);
-  document.getElementById('s-zvonki-p').textContent=fmt(zvonkiP);
-  
-  const minF=rows[20]?parseNum(rows[21][5]):0;
-  const minP=rows[20]?parseNum(rows[21][1]):0;
-  document.getElementById('s-min-f').textContent=fmt(minF);
-  document.getElementById('s-min-f').className='stat-value '+getColorClass(minP>0?minF/minP*100:0);
-  document.getElementById('s-min-p').textContent=fmt(minP);
-  
-  document.getElementById('s-days').textContent=Math.round(totalDaysPassed);
-  document.getElementById('s-days').className='stat-value clr-orange';
-  document.getElementById('s-days-total').textContent=Math.round(totalDays);
-  
-  document.getElementById('s-ost-marzhi').textContent=fmtShort(rows[19]?parseNum(rows[19][9]):0);
-  document.getElementById('s-ost-marzhi').className='stat-value clr-red';
-  
-  document.getElementById('s-nado').textContent=fmtShort(rows[20]?parseNum(rows[20][11]):0);
-  document.getElementById('s-nado').className='stat-value clr-orange';
+for(const [id,row] of [['zayvki',rows[19]],['zvonki',rows[20]],['min',rows[21]]]){
+  const fact=parseNum(row?.[5]);
+  const plan=parseNum(row?.[1]);
+  const factElement=document.getElementById(`s-${id}-f`);
+  factElement.textContent=row?.[5]==null?'—':fmt(fact);
+  factElement.className='stat-value'+(row?.[5]==null?'':' '+getColorClass(plan>0?fact/plan*100:0));
+  document.getElementById(`s-${id}-p`).textContent=row?.[1]==null?'—':fmt(plan);
+}
+document.getElementById('s-days').textContent=Number.isFinite(passed)?Math.round(passed):'—';
+document.getElementById('s-days').className='stat-value clr-orange';
+document.getElementById('s-days-total').textContent=totalRow?.[6]==null?'—':Math.round(totalDays);
+document.getElementById('s-ost-marzhi').textContent=rows[19]?.[9]==null?'—':fmtShort(rows[19][9]);
+document.getElementById('s-ost-marzhi').className='stat-value clr-red';
+document.getElementById('s-nado').textContent=rows[20]?.[11]==null?'—':fmtShort(rows[20][11]);
+document.getElementById('s-nado').className='stat-value clr-orange';
+
+renderManagers(managers);
+renderCharts(managers);
 }
 
-// Таблица менеджеров с медальками
-const tbody=document.getElementById('mgr-tbody');
-tbody.innerHTML='';
-const medals=['🥇','🥈','🥉'];
+function renderManagers(managers){
+  const tbody=document.getElementById('mgr-tbody');
+  const cards=document.getElementById('manager-cards');
+  const sameMonth=cards.dataset.month===currentMonth;
+  const openManagers=new Set(sameMonth?Array.from(cards.querySelectorAll('details[open]'),card=>card.dataset.manager):[]);
+  const focusedManager=sameMonth?document.activeElement?.closest('#manager-cards details')?.dataset.manager:undefined;
+  const tableRows=document.createDocumentFragment();
+  const cardItems=document.createDocumentFragment();
+  const medals=['🥇','🥈','🥉'];
+  const nameCounts=new Map();
+  let summaryToFocus;
 
-managers.forEach((m,idx)=>{
-  const p=Math.round(m.pctExec*100);
-  const pCapped=Math.min(p,100);
-  const cls=p>=100?'high':p>=80?'mid':'low';
-  const convStr=m.conv>0&&m.conv<5?Math.round(m.conv*100)+'%':'—';
-  const forecastStr=m.forecast>0?fmt(m.forecast):'—';
-  const perStr=m.perZayvok>0&&m.perZayvok<1e8?fmt(m.perZayvok):'—';
-  const runColor=getColor(m.runRate*100);
-  const medal=idx<3?`<span class="medal">${medals[idx]}</span>`:'';
-  const star=m.hasStar?`<span style="margin-left:6px;color:#ffb300">⭐️</span>`:'';
+  managers.forEach((manager,index)=>{
+    const rank=index+1;
+    const name=manager.name;
+    const count=nameCounts.get(name)??0;
+    nameCounts.set(name,count+1);
+    const key=JSON.stringify([name,count]);
+    const plan=fmt(manager.plan);
+    const fact=fmt(manager.fact);
+    const pct=Math.round(manager.pctExec*100);
+    const status=getColorClass(pct);
+    const progressState=pct>=100?'high':pct>=80?'mid':'low';
+    const width=Math.max(0,Math.min(pct,100));
+    const speed=Math.round(manager.runRate*100)+'%';
+    const requests=Math.round(manager.zayvok);
+    const perRequest=manager.perZayvok>0&&manager.perZayvok<1e8?fmt(manager.perZayvok):'—';
+    const conversion=manager.conv>0&&manager.conv<5?Math.round(manager.conv*100)+'%':'—';
+    const forecast=manager.forecast>0?fmt(manager.forecast):'—';
+    const progress=`
+      <span class="progress-wrap">
+        <span class="progress-track" aria-hidden="true"><span class="progress-fill ${progressState}" style="display:block;width:${width}%"></span></span>
+        <span class="progress-pct ${status}">${pct}%</span>
+      </span>`;
+    const star=manager.hasStar?'<span>⭐️ </span>':'';
+    const medal=medals[index]?`<span class="medal" aria-hidden="true">${medals[index]}</span>`:'';
+    const row=document.createElement('tr');
+    row.innerHTML=`
+      <td class="cell-rank">${rank}</td>
+      <td class="cell-name">${star}<span data-manager-name></span>${medal}</td>
+      <td class="cell-money">${plan}</td>
+      <td class="cell-money ${status}" style="font-weight:700">${fact}</td>
+      <td>${progress}</td>
+      <td><span style="color:${getColor(manager.runRate*100)};font-weight:700">${speed}</span></td>
+      <td>${requests}</td>
+      <td class="cell-money">${perRequest}</td>
+      <td>${conversion}</td>
+      <td class="cell-money">${forecast}</td>`;
+    row.querySelector('[data-manager-name]').textContent=name;
+    tableRows.append(row);
 
-  
-  const tr=document.createElement('tr');
-  tr.innerHTML=`
-    <td class="cell-rank">${idx+1}</td>
-    <td class="cell-name">${star}${m.name}${medal}</td>
-    <td class="cell-money">${fmt(m.plan)}</td>
-    <td class="cell-money ${getColorClass(p)}" style="font-weight:700">${fmt(m.fact)}</td>
-    <td><div class="progress-wrap"><div class="progress-track"><div class="progress-fill ${cls}" style="width:${pCapped}%"></div></div><span class="progress-pct ${getColorClass(p)}">${p}%</span></div></td>
-    <td><span style="color:${runColor};font-weight:700">${Math.round(m.runRate*100)}%</span></td>
-    <td>${Math.round(m.zayvok)}</td>
-    <td class="cell-money">${perStr}</td>
-    <td>${convStr}</td>
-    <td class="cell-money">${forecastStr}</td>`;
-  tbody.appendChild(tr);
+    const item=document.createElement('li');
+    item.innerHTML=`
+      <details class="manager-card">
+        <summary>
+          <span class="manager-heading">
+            <span class="manager-position"><span class="sr-only">Место </span>${rank}</span>
+            <span class="manager-name">${star}<span data-manager-name></span>${medal}</span>
+            <span class="manager-chevron" aria-hidden="true"></span>
+          </span>
+          <span class="manager-metrics">
+            <span><span class="manager-label">Факт (маржа)</span><strong class="manager-fact ${status}">${fact} ₽</strong></span>
+            <span><span class="manager-label">Выполнение плана</span>${progress}</span>
+          </span>
+        </summary>
+        <dl class="manager-details">
+          <div><dt>План</dt><dd>${plan} ₽</dd></div>
+          <div><dt>Скорость</dt><dd class="${getColorClass(manager.runRate*100)}">${speed}</dd></div>
+          <div><dt>Заявки</dt><dd>${requests}</dd></div>
+          <div><dt>₽ / заявка</dt><dd>${perRequest}</dd></div>
+          <div><dt>Конверсия</dt><dd>${conversion}</dd></div>
+          <div><dt>Прогноз ЗП</dt><dd>${forecast==='—'?forecast:forecast+' ₽'}</dd></div>
+        </dl>
+      </details>`;
+    item.querySelector('[data-manager-name]').textContent=name;
+    const details=item.firstElementChild;
+    details.dataset.manager=key;
+    details.open=openManagers.has(key);
+    if(key===focusedManager)summaryToFocus=details.firstElementChild;
+    cardItems.append(item);
+  });
+
+  tbody.replaceChildren(tableRows);
+  cards.replaceChildren(cardItems);
+  cards.dataset.month=currentMonth;
+  summaryToFocus?.focus({preventScroll:true});
+  document.getElementById('empty-rating').hidden=managers.length>0;
+}
+
+const chartFontSize=px=>()=>px*parseFloat(getComputedStyle(document.documentElement).fontSize)/16;
+const compactRubles=new Intl.NumberFormat('ru-RU',{notation:'compact',maximumFractionDigits:1});
+
+function mobileChartLabel(value){
+  const label=this.getLabelForValue(value);
+  if(label.length<=14)return label;
+  const [first,...rest]=label.split(/\s+/);
+  const shortName=[first,...rest.map(part=>part[0]+'.')].join(' ');
+  return shortName.length<=14?shortName:shortName.slice(0,13)+'…';
+}
+
+function renderCharts(managers){
+  if(typeof Chart==='undefined')return;
+  const mobile=mobileLayout.matches;
+  const labels=managers.map(manager=>manager.name);
+  const plans=managers.map(manager=>Math.round(manager.plan));
+  const facts=managers.map(manager=>Math.round(manager.fact));
+  const pcts=managers.map(manager=>Math.min(Math.round(manager.pctExec*100),200));
+  const barCanvas=document.getElementById('barChart');
+  const pctCanvas=document.getElementById('hbarChart');
+  Chart.defaults.font.family="'Montserrat',sans-serif";
+  chartBar?.destroy();
+  chartHbar?.destroy();
+
+  barCanvas.parentElement.style.height=mobile?Math.max(160,managers.length*34+42)+'px':'';
+  pctCanvas.parentElement.style.height=Math.max(mobile?160:240,managers.length*(mobile?34:48)+40)+'px';
+  const commonOptions={
+    responsive:true,
+    maintainAspectRatio:false,
+    animation:reducedMotion.matches?false:undefined,
+    plugins:{legend:{display:false}}
+  };
+  const namesAxis={
+    ticks:{font:{size:chartFontSize(mobile?11:12),weight:600},autoSkip:false,callback:mobile?mobileChartLabel:undefined},
+    grid:{display:false}
+  };
+  const amountAxis={
+    ticks:{callback:value=>mobile?compactRubles.format(value):fmtShort(value),font:{size:chartFontSize(11)},maxTicksLimit:mobile?5:undefined},
+    grid:{color:'rgba(0,0,0,0.05)'}
+  };
+  chartBar=new Chart(barCanvas,{
+    type:'bar',
+    data:{labels,datasets:[
+      {label:'План',data:plans,backgroundColor:COLORS.grayLight,borderRadius:8,borderSkipped:false},
+      {label:'Факт',data:facts,backgroundColor:COLORS.primary,borderRadius:8,borderSkipped:false}
+    ]},
+    options:{
+      ...commonOptions,
+      indexAxis:mobile?'y':'x',
+      scales:mobile?{x:amountAxis,y:namesAxis}:{
+        x:{ticks:{font:{size:chartFontSize(11),weight:600},autoSkip:false,maxRotation:35},grid:{display:false}},
+        y:amountAxis
+      }
+    }
+  });
+  chartHbar=new Chart(pctCanvas,{
+    type:'bar',
+    data:{labels,datasets:[{label:'%',data:pcts,backgroundColor:pcts.map(getColor),borderRadius:8,borderSkipped:false}]},
+    options:{
+      ...commonOptions,
+      indexAxis:'y',
+      scales:{
+        x:{
+          max:Math.max(120,...pcts.map(p=>p+10)),
+          ticks:{callback:value=>value+'%',font:{size:chartFontSize(11)},maxTicksLimit:mobile?5:undefined},
+          grid:{color:'rgba(0,0,0,0.05)'}
+        },
+        y:namesAxis
+      }
+    }
+  });
+}
+
+function renderCurrentCharts(){
+  const rows=allData?.[currentMonth];
+  if(rows)renderCharts(parseMonthData(rows).managers);
+}
+
+mobileLayout.addEventListener('change',()=>{
+  syncMonthControls();
+  renderCurrentCharts();
+});
+document.addEventListener('DOMContentLoaded',()=>{
+  if(typeof Chart==='undefined'){
+    document.getElementById('charts-grid').hidden=true;
+    document.getElementById('chart-unavailable').hidden=false;
+  }else if(!chartBar){
+    renderCurrentCharts();
+  }
 });
 
-// Графики
-const labels=managers.map(m=>m.name);
-const plans=managers.map(m=>Math.round(m.plan));
-const facts=managers.map(m=>Math.round(m.fact));
-const pcts=managers.map(m=>Math.min(Math.round(m.pctExec*100),200));
-Chart.defaults.font.family="'Montserrat',sans-serif";
-
-if(chartBar)chartBar.destroy();
-chartBar=new Chart(document.getElementById('barChart'),{type:'bar',data:{labels,datasets:[{label:'План',data:plans,backgroundColor:COLORS.grayLight,borderRadius:8,borderSkipped:false},{label:'Факт',data:facts,backgroundColor:COLORS.primary,borderRadius:8,borderSkipped:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{font:{size:chartFontSize(11),weight:600},autoSkip:false,maxRotation:35},grid:{display:false}},y:{ticks:{callback:v=>fmtShort(v),font:{size:chartFontSize(11)}},grid:{color:'rgba(0,0,0,0.05)'}}}}});
-
-if(chartHbar)chartHbar.destroy();
-const hH=Math.max(managers.length*48+40,240);
-document.getElementById('hbarChart').parentElement.style.height=hH+'px';
-chartHbar=new Chart(document.getElementById('hbarChart'),{type:'bar',data:{labels,datasets:[{label:'%',data:pcts,backgroundColor:pcts.map(p=>getColor(p)),borderRadius:8,borderSkipped:false}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{max:Math.max(120,...pcts.map(p=>p+10)),ticks:{callback:v=>v+'%',font:{size:chartFontSize(11)}},grid:{color:'rgba(0,0,0,0.05)'}},y:{ticks:{font:{size:chartFontSize(12),weight:600}},grid:{display:false}}}}});
+async function loadData(){
+  const btn=document.getElementById('refreshBtn');
+  const error=document.getElementById('error-bar');
+  const loading=document.getElementById('loading');
+  if(btn.classList.contains('loading'))return;
+  btn.classList.add('loading');
+  btn.setAttribute('aria-disabled','true');
+  btn.setAttribute('aria-busy','true');
+  error.style.display='none';
+  try{
+    const response=await fetch(API_URL);
+    if(!response.ok)throw new Error('HTTP '+response.status);
+    const text=await response.text();
+    if(text.includes('accounts.google.com')||text.includes('ServiceLogin'))throw new Error('AUTH_REQUIRED');
+    const data=JSON.parse(text);
+    const excludePatterns=['аналитика','календарь','задачи','проигранные','тестовый','архивный','копия','годовая'];
+    const months=sortMonths(Object.keys(data).filter(key=>Array.isArray(data[key])&&!excludePatterns.some(pattern=>key.toLowerCase().includes(pattern))));
+    if(!months.length)throw new Error('В таблице нет доступных месяцев.');
+    allData=data;
+    if(!months.includes(currentMonth))currentMonth=getCurrentMonthSheet(months);
+    renderMonths(months);
+    renderMonth();
+    document.getElementById('update-time').textContent=new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+  }catch(e){
+    console.error('Ошибка:',e);
+    const label=document.createElement('b');
+    const needsAccess=e.message==='AUTH_REQUIRED';
+    label.textContent=needsAccess?'Ошибка доступа.':'Ошибка загрузки.';
+    error.replaceChildren(label,needsAccess?' Настройте Apps Script с доступом «Все».':' '+e.message);
+    error.style.display='block';
+  }finally{
+    btn.classList.remove('loading');
+    btn.removeAttribute('aria-disabled');
+    btn.removeAttribute('aria-busy');
+    loading.classList.add('hidden');
+  }
 }
-
-async function loadData(){const btn=document.getElementById('refreshBtn');const err=document.getElementById('error-bar');const loading=document.getElementById('loading');btn.classList.add('loading');err.style.display='none';try{const resp=await fetch(API_URL);if(!resp.ok)throw new Error('HTTP '+resp.status);const text=await resp.text();if(text.includes('accounts.google.com')||text.includes('ServiceLogin')){throw new Error('AUTH_REQUIRED')}allData=JSON.parse(text);const excludePatterns=['аналитика','календарь','задачи','проигранные','тестовый','архивный','копия','годовая'];const months=Object.keys(allData).filter(k=>{const lower=k.toLowerCase();return!excludePatterns.some(p=>lower.includes(p))});const sorted=sortMonths(months);if(!currentMonth||!allData[currentMonth]){currentMonth=getCurrentMonthSheet(sorted)}renderTabs(sorted);renderMonth();const now=new Date();document.getElementById('update-time').textContent=now.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}catch(e){console.error('Ошибка:',e);if(e.message==='AUTH_REQUIRED'){err.innerHTML='<b>Ошибка доступа.</b> Настройте Apps Script с доступом «Все».'}else{err.innerHTML='<b>Ошибка загрузки.</b> '+e.message}err.style.display='block'}btn.classList.remove('loading');loading.classList.add('hidden')}
-loadData();setInterval(loadData,5*60*1000);
+loadData();
+setInterval(loadData,5*60*1000);
 </script>
 </body>
 </html>
