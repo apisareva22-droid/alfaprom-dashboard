@@ -464,6 +464,33 @@ function renderMonths(months){
 }
 monthPicker.addEventListener('change',()=>selectMonth(monthPicker.value));
 
+function sheetLabel(value){
+  return String(value??'').trim().toLowerCase().replace(/\s+/g,' ').replace(/:$/,'').trimEnd();
+}
+
+function activityRowMatches(row,label){
+  return sheetLabel(row?.[0])===label||sheetLabel(row?.[4])===label;
+}
+
+function readActivityNumber(value){
+  if(typeof value!=='number'&&typeof value!=='string')return undefined;
+  const normalized=String(value).replace(/\s/g,'').replace(',','.');
+  if(!normalized)return undefined;
+  const number=Number(normalized);
+  return Number.isFinite(number)?number:undefined;
+}
+
+function departmentRequests(rows,activityIndex){
+  const header=rows.findIndex(row=>sheetLabel(row?.[4])==='получено заявок');
+  if(header===-1)return undefined;
+
+  const end=activityIndex>header?activityIndex:rows.length;
+  const totalRow=rows.slice(header+1,end).find(row=>
+    readActivityNumber(row?.[0])!==undefined&&readActivityNumber(row?.[1])!==undefined
+  );
+  return readActivityNumber(totalRow?.[4]);
+}
+
 function paceMarkup(plan, fact, days, passed) {
   if (!(plan > 0 && days > 0 && passed >= 0 && passed <= days)) {
     return '<span class="pace"><span class="pace-target">План на дату <b>—</b></span></span>';
@@ -562,13 +589,19 @@ document.getElementById('rop-margin-plan').textContent = Math.round(ropMarginPla
 
 
 // Активность
-for(const [id,row] of [['zayvki',rows[19]],['zvonki',rows[20]],['min',rows[21]]]){
-  const fact=parseNum(row?.[5]);
-  const plan=parseNum(row?.[1]);
+const requestsRowIndex=rows.findIndex(row=>activityRowMatches(row,'всего заявок'));
+const activity=[
+  {id:'zayvki',row:rows[requestsRowIndex],departmentFact:departmentRequests(rows,requestsRowIndex)},
+  {id:'zvonki',row:rows.find(row=>activityRowMatches(row,'всего звонков'))},
+  {id:'min',row:rows.find(row=>activityRowMatches(row,'всего минут'))}
+];
+for(const {id,row,departmentFact} of activity){
+  const fact=departmentFact??readActivityNumber(row?.[5]);
+  const plan=readActivityNumber(row?.[1]);
   const factElement=document.getElementById(`s-${id}-f`);
-  factElement.textContent=row?.[5]==null?'—':fmt(fact);
-  factElement.className='stat-value'+(row?.[5]==null?'':' '+getColorClass(plan>0?fact/plan*100:0));
-  document.getElementById(`s-${id}-p`).textContent=row?.[1]==null?'—':fmt(plan);
+  factElement.textContent=fact===undefined?'—':fmt(fact);
+  factElement.className='stat-value'+(fact===undefined?'':' '+getColorClass(plan>0?fact/plan*100:0));
+  document.getElementById(`s-${id}-p`).textContent=plan===undefined?'—':fmt(plan);
 }
 document.getElementById('s-days').textContent=Number.isFinite(passed)?Math.round(passed):'—';
 document.getElementById('s-days').className='stat-value clr-orange';
